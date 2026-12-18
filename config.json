@@ -1,6 +1,7 @@
 {
   "RootPath": "S:\\Projects",
   "IgnoredPaths": [
+    "antigravity-add-model",
     "Assets",
     "keystores",
     "Secrets"
