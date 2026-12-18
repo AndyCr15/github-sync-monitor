@@ -1,0 +1,66 @@
+<Window x:Class="GitHubSyncMonitor.CommitDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Commit &amp; Push"
+        Width="480"
+        MinWidth="420"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource BgCanvasBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="RepoLabel"
+                   Text="Commit all changes and push to GitHub"
+                   FontSize="14"
+                   FontWeight="SemiBold"
+                   Foreground="{StaticResource TextPrimaryBrush}"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,10"/>
+
+        <Label Grid.Row="1"
+               Target="{Binding ElementName=MessageBox}"
+               Content="Commit Message"
+               FontSize="12"
+               Foreground="{StaticResource TextSecondaryBrush}"
+               Padding="0"
+               Margin="0,0,0,6"/>
+
+        <TextBox x:Name="MessageBox"
+                 Grid.Row="2"
+                 Style="{StaticResource DarkTextBoxStyle}"
+                 AutomationProperties.Name="Commit message"/>
+
+        <TextBlock Grid.Row="3"
+                   Text="Runs: git add -A, git commit -m &quot;...&quot;, and git push"
+                   FontSize="12"
+                   Foreground="{StaticResource TextSecondaryBrush}"
+                   TextWrapping="Wrap"
+                   Margin="0,8,0,16"/>
+
+        <StackPanel Grid.Row="4"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+            <Button Content="Cancel"
+                    MinWidth="92"
+                    IsCancel="True"
+                    Style="{StaticResource ActionButtonStyle}"
+                    Margin="0,0,8,0"
+                    Click="Cancel_Click"/>
+            <Button Content="Commit &amp; Push"
+                    MinWidth="132"
+                    IsDefault="True"
+                    Style="{StaticResource SuccessButtonStyle}"
+                    Margin="0"
+                    Click="Commit_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

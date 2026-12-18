@@ -1,0 +1,87 @@
+<Window x:Class="GitHubSyncMonitor.PublishDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Publish to GitHub"
+        Width="480"
+        MinWidth="420"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource BgCanvasBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="FolderLabel"
+                   Text="Publish project to GitHub"
+                   FontSize="14"
+                   FontWeight="SemiBold"
+                   Foreground="{StaticResource TextPrimaryBrush}"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,12"/>
+
+        <Label Grid.Row="1"
+               Target="{Binding ElementName=RepoNameBox}"
+               Content="Repository Name"
+               FontSize="12"
+               Foreground="{StaticResource TextSecondaryBrush}"
+               Padding="0"
+               Margin="0,0,0,6"/>
+        <TextBox x:Name="RepoNameBox"
+                 Grid.Row="2"
+                 Style="{StaticResource DarkTextBoxStyle}"
+                 AutomationProperties.Name="Repository name"
+                 Margin="0,0,0,12"/>
+
+        <Label Grid.Row="3"
+               Target="{Binding ElementName=CommitMsgBox}"
+               Content="Initial Commit Message"
+               FontSize="12"
+               Foreground="{StaticResource TextSecondaryBrush}"
+               Padding="0"
+               Margin="0,0,0,6"/>
+        <TextBox x:Name="CommitMsgBox"
+                 Grid.Row="4"
+                 Text="Initial commit"
+                 Style="{StaticResource DarkTextBoxStyle}"
+                 AutomationProperties.Name="Initial commit message"
+                 Margin="0,0,0,12"/>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="Visibility:" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+            <RadioButton x:Name="PrivateRadio" Content="Private" IsChecked="True" Style="{StaticResource DarkRadioButtonStyle}" Margin="0,0,16,0"/>
+            <RadioButton x:Name="PublicRadio" Content="Public" Style="{StaticResource DarkRadioButtonStyle}"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="6"
+                   Text="Uses GitHub CLI (gh) to create the repository and push."
+                   FontSize="12"
+                   Foreground="{StaticResource TextSecondaryBrush}"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,16"/>
+
+        <StackPanel Grid.Row="7" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel"
+                    MinWidth="92"
+                    IsCancel="True"
+                    Style="{StaticResource ActionButtonStyle}"
+                    Margin="0,0,8,0"
+                    Click="Cancel_Click"/>
+            <Button Content="Publish to GitHub"
+                    MinWidth="148"
+                    IsDefault="True"
+                    Style="{StaticResource SuccessButtonStyle}"
+                    Margin="0"
+                    Click="Publish_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

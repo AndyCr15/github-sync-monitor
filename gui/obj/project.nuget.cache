@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "Eue9EUSt0X0=",
+  "success": true,
+  "projectFilePath": "S:\\Projects\\github-sync-monitor\\gui\\GitHubSyncMonitor.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Andy\\.nuget\\packages\\microsoft.net.illink.tasks\\8.0.31\\microsoft.net.illink.tasks.8.0.31.nupkg.sha512"
+  ],
+  "logs": []
+}

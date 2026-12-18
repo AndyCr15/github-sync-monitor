@@ -1,0 +1,8 @@
+{
+  "RootPath": "S:\\Projects",
+  "IgnoredPaths": [
+    "Assets",
+    "keystores",
+    "Secrets"
+  ]
+}

@@ -1,0 +1,280 @@
+﻿<Window x:Class="GitHubSyncMonitor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="GitHub Sync Monitor"
+        Width="1060"
+        Height="720"
+        MinWidth="820"
+        MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgCanvasBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" MinHeight="180"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="130" MinHeight="80"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel VerticalAlignment="Center" Margin="0,0,16,4">
+                <TextBlock Text="GitHub Sync Monitor"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <TextBlock Text="Projects Folder: " FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="RootPathText" Text="S:\Projects" FontSize="12" Foreground="{StaticResource AccentFocusBrush}" FontWeight="SemiBold"/>
+                </StackPanel>
+            </StackPanel>
+
+            <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                <Button x:Name="ChangeFolderBtn" Content="Change Folder..." Style="{StaticResource ActionButtonStyle}" Click="ChangeFolder_Click"/>
+                <Button x:Name="LocalRefreshBtn" Content="Local Check" Style="{StaticResource ActionButtonStyle}" Click="LocalRefresh_Click"/>
+                <Button x:Name="FetchRefreshBtn" Content="Refresh (Fetch)" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,6" ToolTip="Fetch all remotes (F5)" Click="FetchRefresh_Click"/>
+            </WrapPanel>
+        </Grid>
+
+        <!-- Summary & Filter Bar -->
+        <Border Grid.Row="1"
+                Background="{StaticResource BgSurfaceBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,10"
+                Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <WrapPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock x:Name="TotalCountText" Text="Total: 0" FontSize="13" FontWeight="SemiBold" Margin="0,4,16,4" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="SyncedCountText" Text="Synced: 0" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource SuccessTextBrush}" Margin="0,4,16,4" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="AttentionCountText" Text="Needs Attention: 0" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource WarningTextBrush}" Margin="0,4,16,4" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="ScanStatusText" Text="Ready" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,4" VerticalAlignment="Center"/>
+                    <ProgressBar x:Name="ScanProgress" Width="110" Height="6" Margin="12,4,0,4" Visibility="Collapsed" Foreground="{StaticResource AccentBorderBrush}" Background="{StaticResource BgInteractiveBrush}" BorderThickness="0" VerticalAlignment="Center"/>
+                </WrapPanel>
+
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <CheckBox x:Name="OnlyAttentionCheck"
+                              Content="Needs Attention Only"
+                              Style="{StaticResource DarkCheckBoxStyle}"
+                              Margin="0,0,12,0"
+                              Checked="Filter_Changed"
+                              Unchecked="Filter_Changed"/>
+                    <CheckBox x:Name="ShowIgnoredCheck"
+                              Content="Show Ignored"
+                              Style="{StaticResource DarkCheckBoxStyle}"
+                              Foreground="{StaticResource TextSecondaryBrush}"
+                              Margin="0,0,14,0"
+                              Checked="Filter_Changed"
+                              Unchecked="Filter_Changed"/>
+                    <Grid Width="220" VerticalAlignment="Center">
+                        <TextBox x:Name="SearchBox"
+                                 Style="{StaticResource DarkTextBoxStyle}"
+                                 Background="{StaticResource BgCanvasBrush}"
+                                 Padding="10,6,36,6"
+                                 AutomationProperties.Name="Filter repositories by project, branch, or status"
+                                 ToolTip="Filter by project, branch, or status (Ctrl+F)"
+                                 TextChanged="Filter_Changed"/>
+                        <TextBlock x:Name="SearchPlaceholder"
+                                   Text="Filter project or branch..."
+                                   FontSize="13"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   Margin="12,0,36,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"/>
+                        <Button x:Name="ClearSearchBtn"
+                                Content="×"
+                                Width="32"
+                                Height="32"
+                                Margin="0,0,4,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Visibility="Collapsed"
+                                Background="Transparent"
+                                Foreground="{StaticResource TextSecondaryBrush}"
+                                BorderThickness="0"
+                                FontSize="16"
+                                FontWeight="Bold"
+                                Cursor="Hand"
+                                AutomationProperties.Name="Clear search filter"
+                                ToolTip="Clear filter"
+                                Click="ClearSearch_Click"/>
+                    </Grid>
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <!-- Repository Table -->
+        <DataGrid x:Name="RepoGrid"
+                  Grid.Row="2"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  GridLinesVisibility="Horizontal"
+                  HorizontalGridLinesBrush="{StaticResource BgInteractiveBrush}"
+                  HeadersVisibility="Column"
+                  Background="{StaticResource BgCanvasBrush}"
+                  Foreground="{StaticResource TextPrimaryBrush}"
+                  BorderBrush="{StaticResource BorderSubtleBrush}"
+                  BorderThickness="1"
+                  RowBackground="{StaticResource BgCanvasBrush}"
+                  AlternatingRowBackground="{StaticResource BgAltRowBrush}"
+                  RowHeight="44"
+                  FontSize="13"
+                  AutomationProperties.Name="Repositories sync status table"
+                  SelectionChanged="RepoGrid_SelectionChanged">
+            <DataGrid.ColumnHeaderStyle>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Background" Value="{StaticResource BgSurfaceBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="FontSize" Value="12"/>
+                    <Setter Property="Padding" Value="12,10"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}"/>
+                    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                </Style>
+            </DataGrid.ColumnHeaderStyle>
+            <DataGrid.CellStyle>
+                <Style TargetType="DataGridCell">
+                    <Setter Property="BorderThickness" Value="1"/>
+                    <Setter Property="BorderBrush" Value="Transparent"/>
+                    <Setter Property="Padding" Value="10,0"/>
+                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="{StaticResource BgSelectedBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter Property="BorderBrush" Value="{StaticResource AccentFocusBrush}"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.CellStyle>
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Project" Binding="{Binding RelativePath}" Width="2*">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                            <Setter Property="Padding" Value="10,0"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+
+                <DataGridTextColumn Header="Branch" Binding="{Binding Branch}" Width="1.1*">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                            <Setter Property="Padding" Value="10,0"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+
+                <DataGridTemplateColumn Header="Status" Width="1.3*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border Background="{Binding BadgeBackground}"
+                                    CornerRadius="10"
+                                    Padding="10,4"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Margin="8,0">
+                                <TextBlock Text="{Binding StatusText}"
+                                           Foreground="{Binding BadgeForeground}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTextColumn Header="Local Changes" Binding="{Binding DirtyText}" Width="0.9*">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                            <Setter Property="Padding" Value="10,0"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+
+                <DataGridTextColumn Header="Ahead / Behind" Binding="{Binding AheadBehindText}" Width="0.9*">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                            <Setter Property="Padding" Value="10,0"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Selected Project Actions -->
+        <Grid Grid.Row="3" Margin="0,12,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <WrapPanel>
+                <Button x:Name="PublishBtn" Content="Publish to GitHub..." Style="{StaticResource SuccessButtonStyle}" IsEnabled="False" Click="Publish_Click"/>
+                <Button x:Name="CommitPushBtn" Content="Commit &amp; Push..." Style="{StaticResource SuccessButtonStyle}" IsEnabled="False" Click="CommitPush_Click"/>
+                <Button x:Name="PushBtn" Content="Push" Style="{StaticResource PrimaryButtonStyle}" IsEnabled="False" Click="Push_Click"/>
+                <Button x:Name="PullBtn" Content="Pull" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" Click="Pull_Click"/>
+                <Button x:Name="StatusBtn" Content="Git Status" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" Click="Status_Click"/>
+            </WrapPanel>
+
+            <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
+                <Button x:Name="ToggleIgnoreBtn" Content="Mark Unnecessary" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" Click="ToggleIgnore_Click"/>
+                <Button x:Name="OpenExplorerBtn" Content="Open Folder" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" Click="OpenExplorer_Click"/>
+                <Button x:Name="OpenTerminalBtn" Content="Open Terminal" Style="{StaticResource ActionButtonStyle}" Margin="0,0,0,6" IsEnabled="False" Click="OpenTerminal_Click"/>
+            </WrapPanel>
+        </Grid>
+
+        <!-- Resizable Splitter -->
+        <GridSplitter Grid.Row="4"
+                      Height="6"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Center"
+                      Background="Transparent"
+                      Cursor="SizeNS"
+                      AutomationProperties.Name="Resize output log panel"/>
+
+        <!-- Output Log -->
+        <Border Grid.Row="5"
+                Background="{StaticResource BgSurfaceBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10">
+            <TextBox x:Name="LogBox"
+                     IsReadOnly="True"
+                     TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto"
+                     Background="Transparent"
+                     Foreground="{StaticResource TextLogBrush}"
+                     BorderThickness="0"
+                     FontFamily="Consolas"
+                     FontSize="13"
+                     AutomationProperties.Name="Git command output log"
+                     Text="Select a repository to view details or run Git actions."/>
+        </Border>
+    </Grid>
+</Window>

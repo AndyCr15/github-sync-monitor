@@ -1,0 +1,2 @@
+S:\Projects\github-sync-monitor\GitHubSyncMonitor.pdb
+S:\Projects\github-sync-monitor\GitHubSyncMonitor.exe

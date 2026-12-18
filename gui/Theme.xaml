@@ -1,0 +1,68 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Primary Brand Scale (#1F6FEB) -->
+    <Color x:Key="Primary50Color">#ABC7F2</Color>
+    <Color x:Key="Primary100Color">#A3C2F2</Color>
+    <Color x:Key="Primary200Color">#92B8F2</Color>
+    <Color x:Key="Primary300Color">#82AEF2</Color>
+    <Color x:Key="Primary400Color">#72A4F2</Color>
+    <Color x:Key="Primary500Color">#5E96EB</Color>
+    <Color x:Key="Primary600Color">#3F70BC</Color>
+    <Color x:Key="Primary700Color">#264E8D</Color>
+    <Color x:Key="Primary800Color">#13305E</Color>
+    <Color x:Key="Primary900Color">#06162F</Color>
+
+    <!-- Secondary Scale (#EB9B1F) -->
+    <Color x:Key="Secondary500Color">#EBB45E</Color>
+    <Color x:Key="Secondary600Color">#BC8B3F</Color>
+
+    <!-- Dark Surfaces & Neutral Tokens -->
+    <SolidColorBrush x:Key="BgCanvasBrush" Color="#0D1117"/>
+    <SolidColorBrush x:Key="BgAltRowBrush" Color="#11161D"/>
+    <SolidColorBrush x:Key="BgSurfaceBrush" Color="#161B22"/>
+    <SolidColorBrush x:Key="BgInteractiveBrush" Color="#21262D"/>
+    <SolidColorBrush x:Key="BgSelectedBrush" Color="#1C2533"/>
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#30363D"/>
+
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#E6EDF3"/>
+    <SolidColorBrush x:Key="TextLogBrush" Color="#C9D1D9"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#8B949E"/>
+    <SolidColorBrush x:Key="TextOnAccentBrush" Color="#FFFFFF"/>
+
+    <!-- Interactive Accent Tokens -->
+    <SolidColorBrush x:Key="AccentInteractiveBrush" Color="#1B5FD9"/>
+    <SolidColorBrush x:Key="AccentBorderBrush" Color="#388BFD"/>
+    <SolidColorBrush x:Key="AccentFocusBrush" Color="#58A6FF"/>
+
+    <!-- Semantic & Action Tokens -->
+    <SolidColorBrush x:Key="SuccessActionBrush" Color="#1F7A31"/>
+    <SolidColorBrush x:Key="SuccessActionBorderBrush" Color="#2EA043"/>
+
+    <SolidColorBrush x:Key="SuccessTextBrush" Color="#3FB950"/>
+    <SolidColorBrush x:Key="WarningTextBrush" Color="#D29922"/>
+
+    <!-- Status Badge Tokens -->
+    <SolidColorBrush x:Key="BadgeSyncedFgBrush" Color="#3FB950"/>
+    <SolidColorBrush x:Key="BadgeSyncedBgBrush" Color="#163322"/>
+
+    <SolidColorBrush x:Key="BadgeUncommittedFgBrush" Color="#D29922"/>
+    <SolidColorBrush x:Key="BadgeUncommittedBgBrush" Color="#33270D"/>
+
+    <SolidColorBrush x:Key="BadgeAheadFgBrush" Color="#58A6FF"/>
+    <SolidColorBrush x:Key="BadgeAheadBgBrush" Color="#132A4A"/>
+
+    <SolidColorBrush x:Key="BadgeBehindFgBrush" Color="#BC8CFF"/>
+    <SolidColorBrush x:Key="BadgeBehindBgBrush" Color="#2B1C42"/>
+
+    <SolidColorBrush x:Key="BadgeDivergedFgBrush" Color="#F85149"/>
+    <SolidColorBrush x:Key="BadgeDivergedBgBrush" Color="#3D1418"/>
+
+    <SolidColorBrush x:Key="BadgeNoUpstreamFgBrush" Color="#E3B341"/>
+    <SolidColorBrush x:Key="BadgeNoUpstreamBgBrush" Color="#33270D"/>
+
+    <SolidColorBrush x:Key="BadgeNoGitFgBrush" Color="#FF7B72"/>
+    <SolidColorBrush x:Key="BadgeNoGitBgBrush" Color="#3D1418"/>
+
+    <SolidColorBrush x:Key="BadgeIgnoredFgBrush" Color="#8B949E"/>
+    <SolidColorBrush x:Key="BadgeIgnoredBgBrush" Color="#21262D"/>
+</ResourceDictionary>
