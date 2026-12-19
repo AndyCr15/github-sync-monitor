@@ -463,6 +463,30 @@ public static class GitService
             $"repo create \"{safeName}\" {visibilityFlag} --source=. --remote=origin --push");
     }
 
+    public static async Task<GitCommandResult> RunRepomixAsync(RepoStatus repo, string style, string? remoteUrl = null, CancellationToken ct = default)
+    {
+        var styleArg = $"--style {style}";
+        string fileName = "cmd.exe";
+        string arguments;
+
+        if (!string.IsNullOrWhiteSpace(remoteUrl))
+        {
+            arguments = $"/c npx --yes repomix@latest --remote \"{remoteUrl}\" {styleArg} --remote-trust-config";
+        }
+        else
+        {
+            arguments = $"/c npx --yes repomix@latest {styleArg}";
+        }
+
+        return await RunProcessAsync(fileName, repo.FullPath, arguments, ct);
+    }
+
+    public static Task<GitCommandResult> CloneRepositoryAsync(string rootPath, string repoUrl, string folderName, CancellationToken ct = default)
+    {
+        var targetPath = Path.Combine(rootPath, folderName);
+        return RunGitAsync(rootPath, $"clone \"{repoUrl}\" \"{targetPath}\"", ct);
+    }
+
     public static Task<GitCommandResult> RunGitAsync(string workingDirectory, string arguments, CancellationToken ct = default)
         => RunProcessAsync("git", workingDirectory, arguments, ct);
 

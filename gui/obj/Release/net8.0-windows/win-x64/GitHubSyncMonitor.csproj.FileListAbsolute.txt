@@ -24,3 +24,8 @@ S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\win-x64\PublishDi
 S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\win-x64\GitHubSyncMonitor_MarkupCompile.lref
 S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\win-x64\App.baml
 S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\win-x64\Theme.baml
+S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\win-x64\RepomixDialog.baml
+S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\win-x64\RepomixDialog.g.cs
+S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\win-x64\GitHubSyncMonitor.sourcelink.json
+S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\win-x64\CloneDialog.baml
+S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\win-x64\CloneDialog.g.cs

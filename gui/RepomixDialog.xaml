@@ -1,0 +1,132 @@
+<Window x:Class="GitHubSyncMonitor.RepomixDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Generate AI Codebase Prompt (Repomix)"
+        Width="540"
+        MinWidth="460"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource BgCanvasBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="TitleLabel"
+                   Text="Pack Repository into AI Prompt (Repomix)"
+                   FontSize="15"
+                   FontWeight="Bold"
+                   Foreground="{StaticResource TextPrimaryBrush}"
+                   Margin="0,0,0,12"/>
+
+        <!-- Mode & Format Selection -->
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                <Label Target="{Binding ElementName=SourceCombo}"
+                       Content="Repository Source"
+                       FontSize="12"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Padding="0"
+                       Margin="0,0,0,4"/>
+                <ComboBox x:Name="SourceCombo"
+                          Height="36"
+                          FontSize="13"
+                          Background="{StaticResource BgSurfaceBrush}"
+                          Foreground="{StaticResource TextPrimaryBrush}"
+                          BorderBrush="{StaticResource BorderSubtleBrush}"
+                          VerticalContentAlignment="Center"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                <Label Target="{Binding ElementName=FormatCombo}"
+                       Content="Output Format"
+                       FontSize="12"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Padding="0"
+                       Margin="0,0,0,4"/>
+                <ComboBox x:Name="FormatCombo"
+                          Height="36"
+                          FontSize="13"
+                          Background="{StaticResource BgSurfaceBrush}"
+                          Foreground="{StaticResource TextPrimaryBrush}"
+                          BorderBrush="{StaticResource BorderSubtleBrush}"
+                          VerticalContentAlignment="Center">
+                    <ComboBoxItem Content="XML Default (--style xml)" IsSelected="True"/>
+                    <ComboBoxItem Content="Markdown (--style markdown)"/>
+                    <ComboBoxItem Content="Plain Text (--style plain)"/>
+                </ComboBox>
+            </StackPanel>
+        </Grid>
+
+        <!-- Common Prompts Preset Selection -->
+        <Label Grid.Row="2"
+               Target="{Binding ElementName=PromptCombo}"
+               Content="Common Prompt Preset (Optional)"
+               FontSize="12"
+               Foreground="{StaticResource TextSecondaryBrush}"
+               Padding="0"
+               Margin="0,0,0,4"/>
+        <ComboBox x:Name="PromptCombo"
+                  Grid.Row="3"
+                  Height="36"
+                  FontSize="13"
+                  Background="{StaticResource BgSurfaceBrush}"
+                  Foreground="{StaticResource TextPrimaryBrush}"
+                  BorderBrush="{StaticResource BorderSubtleBrush}"
+                  VerticalContentAlignment="Center"
+                  Margin="0,0,0,10"
+                  SelectionChanged="PromptCombo_SelectionChanged">
+            <ComboBoxItem Content="[None] Standard Repomix Output" IsSelected="True"/>
+            <ComboBoxItem Content="Code Review - Overall structure, refactoring, scalability"/>
+            <ComboBoxItem Content="Test Case Generation - Unit tests, edge cases, error scenarios"/>
+            <ComboBoxItem Content="Code Quality - Best practices, readability, efficiency"/>
+            <ComboBoxItem Content="Library Overview - Architecture, main purpose, key features"/>
+            <ComboBoxItem Content="Custom Prompt..."/>
+        </ComboBox>
+
+        <!-- Prompt Text Box -->
+        <Label Grid.Row="4"
+               Target="{Binding ElementName=CustomPromptBox}"
+               Content="AI Instruction Prefix to Copy"
+               FontSize="12"
+               Foreground="{StaticResource TextSecondaryBrush}"
+               Padding="0"
+               Margin="0,0,0,4"/>
+        <TextBox x:Name="CustomPromptBox"
+                 Grid.Row="5"
+                 Height="70"
+                 TextWrapping="Wrap"
+                 AcceptsReturn="True"
+                 VerticalScrollBarVisibility="Auto"
+                 Style="{StaticResource DarkTextBoxStyle}"
+                 Margin="0,0,0,16"/>
+
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel"
+                    MinWidth="92"
+                    IsCancel="True"
+                    Style="{StaticResource ActionButtonStyle}"
+                    Margin="0,0,8,0"
+                    Click="Cancel_Click"/>
+            <Button Content="Run Repomix"
+                    MinWidth="140"
+                    IsDefault="True"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    Margin="0"
+                    Click="Run_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

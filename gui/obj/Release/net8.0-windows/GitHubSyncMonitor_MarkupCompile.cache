@@ -10,11 +10,11 @@ none
 false
 TRACE;RELEASE;NET;NET8_0;NETCOREAPP
 S:\Projects\github-sync-monitor\gui\App.xaml
-3-252644380
+61689374128
 
-8-1279136171
+10-2000899706
 198986609145
-CommitDialog.xaml;MainWindow.xaml;PublishDialog.xaml;
+CloneDialog.xaml;CommitDialog.xaml;MainWindow.xaml;PublishDialog.xaml;RepomixDialog.xaml;Theme.xaml;
 
 False
 

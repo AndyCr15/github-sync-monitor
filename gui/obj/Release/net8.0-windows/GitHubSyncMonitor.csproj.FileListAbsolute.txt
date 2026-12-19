@@ -23,3 +23,9 @@ S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\refint\GitHubSync
 S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\GitHubSyncMonitor.pdb
 S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\GitHubSyncMonitor.genruntimeconfig.cache
 S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\ref\GitHubSyncMonitor.dll
+S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\RepomixDialog.baml
+S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\Theme.baml
+S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\RepomixDialog.g.cs
+S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\GitHubSyncMonitor.sourcelink.json
+S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\CloneDialog.baml
+S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\CloneDialog.g.cs

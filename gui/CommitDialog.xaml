@@ -26,18 +26,61 @@
                    TextWrapping="Wrap"
                    Margin="0,0,0,10"/>
 
-        <Label Grid.Row="1"
-               Target="{Binding ElementName=MessageBox}"
-               Content="Commit Message"
-               FontSize="12"
-               Foreground="{StaticResource TextSecondaryBrush}"
-               Padding="0"
-               Margin="0,0,0,6"/>
+        <Grid Grid.Row="1" Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="130"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-        <TextBox x:Name="MessageBox"
-                 Grid.Row="2"
-                 Style="{StaticResource DarkTextBoxStyle}"
-                 AutomationProperties.Name="Commit message"/>
+            <Label Target="{Binding ElementName=PrefixCombo}"
+                   Content="Commit Prefix"
+                   FontSize="12"
+                   Foreground="{StaticResource TextSecondaryBrush}"
+                   Padding="0"
+                   VerticalAlignment="Center"/>
+
+            <Label Grid.Column="1"
+                   Target="{Binding ElementName=MessageBox}"
+                   Content="Commit Message"
+                   FontSize="12"
+                   Foreground="{StaticResource TextSecondaryBrush}"
+                   Padding="0"
+                   Margin="8,0,0,0"
+                   VerticalAlignment="Center"/>
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="130"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <ComboBox x:Name="PrefixCombo"
+                      Height="40"
+                      FontSize="13"
+                      Background="{StaticResource BgSurfaceBrush}"
+                      Foreground="{StaticResource TextPrimaryBrush}"
+                      BorderBrush="{StaticResource BorderSubtleBrush}"
+                      VerticalContentAlignment="Center">
+                <ComboBoxItem Content="N/A (None)" IsSelected="True"/>
+                <ComboBoxItem Content="add:"/>
+                <ComboBoxItem Content="change:"/>
+                <ComboBoxItem Content="feat:"/>
+                <ComboBoxItem Content="fix:"/>
+                <ComboBoxItem Content="implement:"/>
+                <ComboBoxItem Content="merge:"/>
+                <ComboBoxItem Content="refactor:"/>
+                <ComboBoxItem Content="remove:"/>
+                <ComboBoxItem Content="test:"/>
+                <ComboBoxItem Content="update:"/>
+            </ComboBox>
+
+            <TextBox x:Name="MessageBox"
+                     Grid.Column="1"
+                     Margin="8,0,0,0"
+                     Style="{StaticResource DarkTextBoxStyle}"
+                     AutomationProperties.Name="Commit message"/>
+        </Grid>
 
         <TextBlock Grid.Row="3"
                    Text="Runs: git add -A, git commit -m &quot;...&quot;, and git push"

@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -64,6 +65,7 @@ public partial class MainWindow : Window
     private void SetBusy(bool busy, string? statusText = null)
     {
         _isBusy = busy;
+        CloneBtn.IsEnabled = !busy;
         FetchRefreshBtn.IsEnabled = !busy;
         LocalRefreshBtn.IsEnabled = !busy;
         ChangeFolderBtn.IsEnabled = !busy;
@@ -118,6 +120,7 @@ public partial class MainWindow : Window
     {
         if (_isBusy)
         {
+            RepomixBtn.IsEnabled = false;
             PublishBtn.IsEnabled = false;
             CommitPushBtn.IsEnabled = false;
             PushBtn.IsEnabled = false;
@@ -132,6 +135,7 @@ public partial class MainWindow : Window
         var repo = SelectedRepo;
         var hasSelection = repo is not null;
 
+        RepomixBtn.IsEnabled = hasSelection && repo?.State is not (SyncState.NoGit or SyncState.Ignored);
         PublishBtn.IsEnabled = repo?.CanPublishToGitHub == true;
         CommitPushBtn.IsEnabled = repo?.CanCommitAndPush == true;
         PushBtn.IsEnabled = repo?.CanPush == true;
@@ -150,6 +154,33 @@ public partial class MainWindow : Window
 
     private async void FetchRefresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync(doFetch: true);
     private async void LocalRefresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync(doFetch: false);
+
+    private async void Clone_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new CloneDialog { Owner = this };
+        if (dlg.ShowDialog() != true) return;
+
+        SetBusy(true, $"Cloning {dlg.FolderName}...");
+        try
+        {
+            var res = await GitService.CloneRepositoryAsync(_rootPath, dlg.RepositoryUrl, dlg.FolderName);
+            AppendLog($"[Clone {dlg.FolderName}] {(res.Success ? "succeeded" : "failed")}:\n{res.StdOut}\n{res.StdErr}");
+            if (!res.Success)
+            {
+                System.Windows.MessageBox.Show(
+                    this,
+                    $"Failed to clone repository:\n\n{res.StdErr}",
+                    "Clone Failed",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+            await RefreshAsync(doFetch: true);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
 
     private async void ChangeFolder_Click(object sender, RoutedEventArgs e)
     {
@@ -197,6 +228,90 @@ public partial class MainWindow : Window
         }
     }
     private void RepoGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateActionButtons();
+
+    private async void Repomix_Click(object sender, RoutedEventArgs e)
+    {
+        var repo = SelectedRepo;
+        if (repo is null) return;
+
+        var dlg = new RepomixDialog(repo.Name, repo.RemoteUrl) { Owner = this };
+        if (dlg.ShowDialog() != true) return;
+
+        SetBusy(true, $"Running Repomix for {repo.Name}...");
+        try
+        {
+            var remoteUrl = dlg.UseRemote ? repo.RemoteUrl : null;
+            var res = await GitService.RunRepomixAsync(repo, dlg.SelectedFormat, remoteUrl);
+
+            var logMsg = $"[{repo.RelativePath}] Repomix {(res.Success ? "succeeded" : "failed")}:\n{res.StdOut}\n{res.StdErr}";
+            AppendLog(logMsg);
+
+            if (res.Success)
+            {
+                var expectedFile = Path.Combine(repo.FullPath, "repomix-output.txt");
+                var altFile = Path.Combine(repo.FullPath, "repomix-output.md");
+                var xmlFile = Path.Combine(repo.FullPath, "repomix-output.xml");
+                var actualFile = File.Exists(altFile) ? altFile : (File.Exists(expectedFile) ? expectedFile : (File.Exists(xmlFile) ? xmlFile : null));
+
+                if (actualFile is not null)
+                {
+                    var fullClipboardPayload = !string.IsNullOrEmpty(dlg.PromptText)
+                        ? $"{dlg.PromptText}\n\nFile Path: {actualFile}"
+                        : actualFile;
+
+                    try
+                    {
+                        Clipboard.SetText(fullClipboardPayload);
+                    }
+                    catch (Exception ex)
+                    {
+                        AppendLog($"[Clipboard Error] Could not set clipboard: {ex.Message}");
+                    }
+
+                    var resultMsg = $"Repomix output created successfully:\n\n{actualFile}\n\nThe prompt text and file path have been copied to your clipboard.";
+
+                    System.Windows.MessageBox.Show(
+                        this,
+                        resultMsg,
+                        "Repomix Complete",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                }
+                else
+                {
+                    System.Windows.MessageBox.Show(
+                        this,
+                        $"Repomix completed, but the expected output file was not found in:\n{repo.FullPath}\n\nCheck the log panel for output details.",
+                        "Repomix Output Missing",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
+            }
+            else
+            {
+                System.Windows.MessageBox.Show(
+                    this,
+                    $"Repomix failed:\n\n{res.StdErr}\n\nMake sure Node.js / npx is installed and accessible in PATH.",
+                    "Repomix Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"[{repo.RelativePath}] Repomix error: {ex.Message}");
+            System.Windows.MessageBox.Show(
+                this,
+                $"An unexpected error occurred while running Repomix:\n\n{ex.Message}",
+                "Repomix Exception",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        finally
+        {
+            SetBusy(false, $"Last checked ({(_lastFetched ? "fetched" : "local")})");
+        }
+    }
 
     private async void Publish_Click(object sender, RoutedEventArgs e)
     {
@@ -267,6 +382,16 @@ public partial class MainWindow : Window
         {
             var res = await GitService.GetStatusDetailsAsync(repo);
             AppendLog($"[{repo.RelativePath}] git status -s -b:\n{res.StdOut}\n{res.StdErr}");
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"[{repo.RelativePath}] Repomix error: {ex.Message}");
+            System.Windows.MessageBox.Show(
+                this,
+                $"An unexpected error occurred while running Repomix:\n\n{ex.Message}",
+                "Repomix Exception",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
         finally
         {

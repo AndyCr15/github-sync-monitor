@@ -1,10 +1,25 @@
 using System.Windows;
+using System.Windows.Controls;
 
 namespace GitHubSyncMonitor;
 
 public partial class CommitDialog : Window
 {
-    public string CommitMessage => MessageBox.Text.Trim();
+    public string CommitMessage
+    {
+        get
+        {
+            var msg = MessageBox.Text.Trim();
+            if (PrefixCombo.SelectedItem is ComboBoxItem item && item.Content is string prefixStr)
+            {
+                if (prefixStr.EndsWith(":") && !prefixStr.StartsWith("N/A"))
+                {
+                    return $"{prefixStr} {msg}";
+                }
+            }
+            return msg;
+        }
+    }
 
     public CommitDialog(string repoName)
     {
