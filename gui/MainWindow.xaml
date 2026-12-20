@@ -40,6 +40,7 @@
 
             <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
                 <Button x:Name="CloneBtn" Content="Clone Repo..." Style="{StaticResource ActionButtonStyle}" Click="Clone_Click"/>
+                <Button x:Name="OpenRepoBtn" Content="Open Repo" Style="{StaticResource ActionButtonStyle}" Click="OpenRepo_Click" ToolTip="Open GitHub repository web page"/>
                 <Button x:Name="ChangeFolderBtn" Content="Change Folder..." Style="{StaticResource ActionButtonStyle}" Click="ChangeFolder_Click"/>
                 <Button x:Name="LocalRefreshBtn" Content="Local Check" Style="{StaticResource ActionButtonStyle}" Click="LocalRefresh_Click"/>
                 <Button x:Name="FetchRefreshBtn" Content="Refresh (Fetch)" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,6" ToolTip="Fetch all remotes (F5)" Click="FetchRefresh_Click"/>

@@ -1,0 +1,5 @@
+c:\Projects\github-sync-monitor\gui\bin\publish\GitHubSyncMonitor.exe
+c:\Projects\github-sync-monitor\gui\bin\publish\GitHubSyncMonitor.dll
+c:\Projects\github-sync-monitor\gui\bin\publish\GitHubSyncMonitor.deps.json
+c:\Projects\github-sync-monitor\gui\bin\publish\GitHubSyncMonitor.runtimeconfig.json
+c:\Projects\github-sync-monitor\gui\bin\publish\GitHubSyncMonitor.pdb

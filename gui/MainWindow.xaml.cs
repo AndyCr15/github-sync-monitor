@@ -115,6 +115,7 @@ public partial class MainWindow : Window
     {
         _isBusy = busy;
         CloneBtn.IsEnabled = !busy;
+        OpenRepoBtn.IsEnabled = !busy && SelectedRepo?.HasRemote == true;
         FetchRefreshBtn.IsEnabled = !busy;
         LocalRefreshBtn.IsEnabled = !busy;
         ChangeFolderBtn.IsEnabled = true; // Always allow user to change folder even when busy/stuck
@@ -194,6 +195,7 @@ public partial class MainWindow : Window
         ToggleIgnoreBtn.Content = repo?.IsIgnored == true ? "Restore" : "Mark Unnecessary";
         OpenExplorerBtn.IsEnabled = hasSelection;
         OpenTerminalBtn.IsEnabled = hasSelection;
+        OpenRepoBtn.IsEnabled = !_isBusy && repo?.HasRemote == true && !string.IsNullOrWhiteSpace(repo.RemoteUrl);
     }
 
     private void AppendLog(string text)
@@ -203,6 +205,32 @@ public partial class MainWindow : Window
 
     private async void FetchRefresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync(doFetch: true);
     private async void LocalRefresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync(doFetch: false);
+
+    private void OpenRepo_Click(object sender, RoutedEventArgs e)
+    {
+        var repo = SelectedRepo;
+        if (repo is not null && !string.IsNullOrWhiteSpace(repo.RemoteUrl))
+        {
+            var url = repo.RemoteUrl;
+            if (url.StartsWith("git@", StringComparison.OrdinalIgnoreCase))
+            {
+                // Convert git@github.com:user/repo.git to https://github.com/user/repo
+                url = url.Replace(":", "/").Replace("git@", "https://");
+            }
+            if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
+            {
+                url = url[..^4];
+            }
+            try
+            {
+                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                AppendLog($"[Open Repo Error] Could not open browser: {ex.Message}");
+            }
+        }
+    }
 
     private async void Clone_Click(object sender, RoutedEventArgs e)
     {
