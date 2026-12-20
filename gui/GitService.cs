@@ -53,7 +53,9 @@ public static class GitService
     {
         var defaultRoot = Directory.Exists(@"S:\Projects")
             ? @"S:\Projects"
-            : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            : (Directory.Exists(@"C:\Projects")
+                ? @"C:\Projects"
+                : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
 
         try
         {

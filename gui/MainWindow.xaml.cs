@@ -19,8 +19,48 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _rootPath = GitService.LoadRootPath();
+        EnsureValidRootPath();
         RootPathText.Text = _rootPath;
         Loaded += async (_, _) => await RefreshAsync(doFetch: true);
+    }
+
+    private bool EnsureValidRootPath()
+    {
+        if (string.IsNullOrWhiteSpace(_rootPath) || !Directory.Exists(_rootPath))
+        {
+            var result = System.Windows.MessageBox.Show(
+                this,
+                $"The configured Projects folder path does not exist:\n\n{_rootPath}\n\nWould you like to select a new Projects folder now?",
+                "Invalid Projects Folder",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                var dialog = new OpenFolderDialog
+                {
+                    Title = "Select your development projects folder"
+                };
+
+                if (dialog.ShowDialog(this) == true)
+                {
+                    _rootPath = dialog.FolderName;
+                    GitService.SaveRootPath(_rootPath);
+                    RootPathText.Text = _rootPath;
+                    return true;
+                }
+            }
+
+            // Fallback if user cancels or declines dialog
+            var fallback = Directory.Exists(@"C:\Projects")
+                ? @"C:\Projects"
+                : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            _rootPath = fallback;
+            GitService.SaveRootPath(_rootPath);
+            RootPathText.Text = _rootPath;
+            return false;
+        }
+        return true;
     }
 
     private async Task RefreshAsync(bool doFetch)
@@ -34,6 +74,15 @@ public partial class MainWindow : Window
 
         try
         {
+            if (!Directory.Exists(_rootPath))
+            {
+                if (!EnsureValidRootPath())
+                {
+                    ScanStatusText.Text = "Invalid folder path";
+                    return;
+                }
+            }
+
             var progress = new Progress<(int done, int total)>(p =>
             {
                 ScanProgress.IsIndeterminate = false;
@@ -68,7 +117,7 @@ public partial class MainWindow : Window
         CloneBtn.IsEnabled = !busy;
         FetchRefreshBtn.IsEnabled = !busy;
         LocalRefreshBtn.IsEnabled = !busy;
-        ChangeFolderBtn.IsEnabled = !busy;
+        ChangeFolderBtn.IsEnabled = true; // Always allow user to change folder even when busy/stuck
         RepoGrid.IsEnabled = !busy;
         ScanProgress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         ScanProgress.IsIndeterminate = busy;

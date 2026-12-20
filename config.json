@@ -1,10 +1,6 @@
-{
-  "RootPath": "S:\\Projects",
-  "IgnoredPaths": [
-    "AG2R",
-    "antigravity-add-model",
-    "Assets",
-    "keystores",
-    "Secrets"
-  ]
+﻿{
+    "RootPath":  "C:\\Projects",
+    "IgnoredPaths":  [
+
+                     ]
 }

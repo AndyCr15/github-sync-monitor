@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "S:\\Projects\\github-sync-monitor\\gui\\GitHubSyncMonitor.csproj": {}
+    "c:\\Projects\\github-sync-monitor\\gui\\GitHubSyncMonitor.csproj": {}
   },
   "projects": {
-    "S:\\Projects\\github-sync-monitor\\gui\\GitHubSyncMonitor.csproj": {
+    "c:\\Projects\\github-sync-monitor\\gui\\GitHubSyncMonitor.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "S:\\Projects\\github-sync-monitor\\gui\\GitHubSyncMonitor.csproj",
+        "projectUniqueName": "c:\\Projects\\github-sync-monitor\\gui\\GitHubSyncMonitor.csproj",
         "projectName": "GitHubSyncMonitor",
-        "projectPath": "S:\\Projects\\github-sync-monitor\\gui\\GitHubSyncMonitor.csproj",
-        "packagesPath": "C:\\Users\\Andy\\.nuget\\packages\\",
-        "outputPath": "S:\\Projects\\github-sync-monitor\\gui\\obj\\",
+        "projectPath": "c:\\Projects\\github-sync-monitor\\gui\\GitHubSyncMonitor.csproj",
+        "packagesPath": "C:\\Users\\AndyC\\.nuget\\packages\\",
+        "outputPath": "c:\\Projects\\github-sync-monitor\\gui\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\Andy\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\AndyC\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0-windows"
@@ -42,14 +42,6 @@
       "frameworks": {
         "net8.0-windows7.0": {
           "targetAlias": "net8.0-windows",
-          "dependencies": {
-            "Microsoft.NET.ILLink.Tasks": {
-              "suppressParent": "All",
-              "target": "Package",
-              "version": "[8.0.31, )",
-              "autoReferenced": true
-            }
-          },
           "imports": [
             "net461",
             "net462",
@@ -69,12 +61,7 @@
               "privateAssets": "none"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.425/PortableRuntimeIdentifierGraph.json"
-        }
-      },
-      "runtimes": {
-        "win-x64": {
-          "#import": []
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.428/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
