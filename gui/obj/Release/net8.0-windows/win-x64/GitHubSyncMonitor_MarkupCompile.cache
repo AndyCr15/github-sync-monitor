@@ -4,17 +4,17 @@
 winexe
 C#
 .cs
-c:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\win-x64\
+S:\Projects\github-sync-monitor\gui\obj\Release\net8.0-windows\win-x64\
 GitHubSyncMonitor
 none
 false
 TRACE;RELEASE;NET;NET8_0;NETCOREAPP
-c:\Projects\github-sync-monitor\gui\App.xaml
-61689374128
+S:\Projects\github-sync-monitor\gui\App.xaml
+71170603059
 
-10-1625532919
-198-107156461
-CloneDialog.xaml;CommitDialog.xaml;MainWindow.xaml;PublishDialog.xaml;RepomixDialog.xaml;Theme.xaml;
+11-1172970422
+198986609145
+CloneDialog.xaml;CommitDialog.xaml;MainWindow.xaml;ManageFilesDialog.xaml;PublishDialog.xaml;RepomixDialog.xaml;Theme.xaml;
 
 False
 

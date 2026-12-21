@@ -176,6 +176,7 @@ public partial class MainWindow : Window
             PushBtn.IsEnabled = false;
             PullBtn.IsEnabled = false;
             StatusBtn.IsEnabled = false;
+            ManageFilesBtn.IsEnabled = false;
             ToggleIgnoreBtn.IsEnabled = false;
             OpenExplorerBtn.IsEnabled = false;
             OpenTerminalBtn.IsEnabled = false;
@@ -191,6 +192,7 @@ public partial class MainWindow : Window
         PushBtn.IsEnabled = repo?.CanPush == true;
         PullBtn.IsEnabled = repo?.CanPull == true;
         StatusBtn.IsEnabled = hasSelection && repo?.State is not (SyncState.NoGit or SyncState.Ignored);
+        ManageFilesBtn.IsEnabled = hasSelection && repo?.State is not (SyncState.NoGit or SyncState.Ignored);
         ToggleIgnoreBtn.IsEnabled = hasSelection;
         ToggleIgnoreBtn.Content = repo?.IsIgnored == true ? "Restore" : "Mark Unnecessary";
         OpenExplorerBtn.IsEnabled = hasSelection;
@@ -473,6 +475,19 @@ public partial class MainWindow : Window
         finally
         {
             SetBusy(false, $"Last checked ({(_lastFetched ? "fetched" : "local")})");
+        }
+    }
+
+    private async void ManageFiles_Click(object sender, RoutedEventArgs e)
+    {
+        var repo = SelectedRepo;
+        if (repo is null) return;
+
+        var dlg = new ManageFilesDialog(repo) { Owner = this };
+        dlg.ShowDialog();
+        if (dlg.MadeChanges)
+        {
+            await RefreshAsync(doFetch: false);
         }
     }
 

@@ -12,6 +12,12 @@ public sealed class GitCommandResult
     public bool Success => ExitCode == 0;
 }
 
+public sealed class RepoFileEntry
+{
+    public required string Status { get; init; }
+    public required string RelativePath { get; init; }
+}
+
 public sealed class AppConfig
 {
     public string RootPath { get; set; } = string.Empty;
@@ -488,6 +494,72 @@ public static class GitService
         var targetPath = Path.Combine(rootPath, folderName);
         return RunGitAsync(rootPath, $"clone \"{repoUrl}\" \"{targetPath}\"", ct);
     }
+
+    public static async Task<List<RepoFileEntry>> GetRepoFilesStatusAsync(RepoStatus repo, CancellationToken ct = default)
+    {
+        var res = await RunGitAsync(repo.FullPath, "status --porcelain -u", ct);
+        var entries = new List<RepoFileEntry>();
+        if (!res.Success) return entries;
+
+        foreach (var rawLine in res.StdOut.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (rawLine.Length < 4) continue;
+            var status = rawLine[..2].Trim();
+            var pathPart = rawLine[3..].Trim();
+            // Handle renames like "old -> new"
+            var arrowIdx = pathPart.IndexOf(" -> ", StringComparison.Ordinal);
+            if (arrowIdx >= 0)
+            {
+                pathPart = pathPart[(arrowIdx + 4)..];
+            }
+            pathPart = pathPart.Trim('"');
+            entries.Add(new RepoFileEntry { Status = string.IsNullOrEmpty(status) ? "??" : status, RelativePath = pathPart });
+        }
+
+        return entries;
+    }
+
+    public static async Task<GitCommandResult> AddToGitIgnoreAsync(RepoStatus repo, string relativePath)
+    {
+        try
+        {
+            var normalized = relativePath.Replace('\\', '/').Trim().TrimStart('/');
+            if (string.IsNullOrEmpty(normalized))
+            {
+                return new GitCommandResult { ExitCode = -1, StdErr = "Invalid relative path." };
+            }
+
+            var gitIgnorePath = Path.Combine(repo.FullPath, ".gitignore");
+            var lines = File.Exists(gitIgnorePath)
+                ? (await File.ReadAllLinesAsync(gitIgnorePath)).ToList()
+                : new List<string>();
+
+            if (lines.Any(l => string.Equals(l.Trim(), normalized, StringComparison.OrdinalIgnoreCase)))
+            {
+                return new GitCommandResult { ExitCode = 0, StdOut = $"'{normalized}' is already in .gitignore." };
+            }
+
+            lines.Add(normalized);
+            await File.WriteAllLinesAsync(gitIgnorePath, lines);
+            return new GitCommandResult { ExitCode = 0, StdOut = $"Added '{normalized}' to .gitignore." };
+        }
+        catch (Exception ex)
+        {
+            return new GitCommandResult { ExitCode = -1, StdErr = ex.Message };
+        }
+    }
+
+    public static Task<GitCommandResult> UntrackFileAsync(RepoStatus repo, string relativePath, CancellationToken ct = default)
+        => RunGitAsync(repo.FullPath, $"rm --cached -- \"{relativePath.Replace('\\', '/')}\"", ct);
+
+    public static Task<GitCommandResult> StageFileAsync(RepoStatus repo, string relativePath, CancellationToken ct = default)
+        => RunGitAsync(repo.FullPath, $"add -- \"{relativePath.Replace('\\', '/')}\"", ct);
+
+    public static Task<GitCommandResult> UnstageFileAsync(RepoStatus repo, string relativePath, CancellationToken ct = default)
+        => RunGitAsync(repo.FullPath, $"restore --staged -- \"{relativePath.Replace('\\', '/')}\"", ct);
+
+    public static Task<GitCommandResult> DiscardFileChangesAsync(RepoStatus repo, string relativePath, CancellationToken ct = default)
+        => RunGitAsync(repo.FullPath, $"checkout -- \"{relativePath.Replace('\\', '/')}\"", ct);
 
     public static Task<GitCommandResult> RunGitAsync(string workingDirectory, string arguments, CancellationToken ct = default)
         => RunProcessAsync("git", workingDirectory, arguments, ct);

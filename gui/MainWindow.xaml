@@ -242,6 +242,7 @@
                 <Button x:Name="PushBtn" Content="Push" Style="{StaticResource PrimaryButtonStyle}" IsEnabled="False" Click="Push_Click"/>
                 <Button x:Name="PullBtn" Content="Pull" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" Click="Pull_Click"/>
                 <Button x:Name="StatusBtn" Content="Git Status" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" Click="Status_Click"/>
+                <Button x:Name="ManageFilesBtn" Content="Manage Files..." Style="{StaticResource ActionButtonStyle}" IsEnabled="False" Click="ManageFiles_Click"/>
             </WrapPanel>
 
             <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
