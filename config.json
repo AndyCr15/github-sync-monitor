@@ -1,6 +1,7 @@
 {
   "RootPath": "S:\\Projects",
   "IgnoredPaths": [
+    "AG2R",
     "Assets",
     "keystores",
     "Secrets"
