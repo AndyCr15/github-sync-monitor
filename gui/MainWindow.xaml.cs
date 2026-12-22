@@ -138,7 +138,7 @@ public partial class MainWindow : Window
         TotalCountText.Text = $"Total: {active.Count}";
         SyncedCountText.Text = $"Synced: {synced}";
         AttentionCountText.Text = $"Needs Attention: {attention}";
-        ShowIgnoredCheck.Content = ignoredCount > 0 ? $"Show Ignored ({ignoredCount})" : "Show Ignored";
+        ShowIgnoredCheck.Content = ignoredCount > 0 ? $"Ignored only ({ignoredCount})" : "Ignored only";
     }
 
     private void ApplyFilter()
@@ -149,8 +149,15 @@ public partial class MainWindow : Window
 
         var filtered = _allRepos.Where(r =>
         {
-            if (r.IsIgnored && !showIgnored) return false;
-            if (onlyAttention && !r.NeedsAttention) return false;
+            if (showIgnored)
+            {
+                if (!r.IsIgnored) return false;
+            }
+            else
+            {
+                if (r.IsIgnored) return false;
+                if (onlyAttention && !r.NeedsAttention) return false;
+            }
             if (!string.IsNullOrEmpty(query))
             {
                 return r.RelativePath.Contains(query, StringComparison.OrdinalIgnoreCase)

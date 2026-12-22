@@ -86,7 +86,7 @@
                               Checked="Filter_Changed"
                               Unchecked="Filter_Changed"/>
                     <CheckBox x:Name="ShowIgnoredCheck"
-                              Content="Show Ignored"
+                              Content="Ignored only"
                               Style="{StaticResource DarkCheckBoxStyle}"
                               Foreground="{StaticResource TextSecondaryBrush}"
                               Margin="0,0,14,0"
