@@ -48,11 +48,11 @@
             </StackPanel>
 
             <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                <Button x:Name="CloneBtn" Content="Clone Repo..." Style="{StaticResource ActionButtonStyle}" Click="Clone_Click"/>
+                <Button x:Name="CloneBtn" Content="Clone Repo..." Style="{StaticResource ActionButtonStyle}" ToolTip="Clone a remote GitHub repository into your projects folder" Click="Clone_Click"/>
                 <Button x:Name="OpenRepoBtn" Content="Open Repo" Style="{StaticResource ActionButtonStyle}" Click="OpenRepo_Click" ToolTip="Open GitHub repository web page"/>
-                <Button x:Name="ChangeFolderBtn" Content="Change Folder..." Style="{StaticResource ActionButtonStyle}" Click="ChangeFolder_Click"/>
-                <Button x:Name="LocalRefreshBtn" Content="Local Check" Style="{StaticResource ActionButtonStyle}" Click="LocalRefresh_Click"/>
-                <Button x:Name="FetchRefreshBtn" Content="Refresh (Fetch)" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,6" ToolTip="Fetch all remotes (F5)" Click="FetchRefresh_Click"/>
+                <Button x:Name="ChangeFolderBtn" Content="Change Folder..." Style="{StaticResource ActionButtonStyle}" ToolTip="Choose a different projects root folder to monitor" Click="ChangeFolder_Click"/>
+                <Button x:Name="LocalRefreshBtn" Content="Local Check" Style="{StaticResource ActionButtonStyle}" ToolTip="Rescan local repository status without fetching from GitHub" Click="LocalRefresh_Click"/>
+                <Button x:Name="FetchRefreshBtn" Content="Refresh (Fetch)" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,6" ToolTip="Fetch all remotes and rescan status (F5)" Click="FetchRefresh_Click"/>
             </WrapPanel>
         </Grid>
 
@@ -147,6 +147,7 @@
                   AlternatingRowBackground="{StaticResource BgAltRowBrush}"
                   RowHeight="44"
                   FontSize="13"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                   AutomationProperties.Name="Repositories sync status table"
                   SelectionChanged="RepoGrid_SelectionChanged">
             <DataGrid.ColumnHeaderStyle>
@@ -185,6 +186,8 @@
                             <Setter Property="VerticalAlignment" Value="Center"/>
                             <Setter Property="Padding" Value="10,0"/>
                             <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Setter Property="ToolTip" Value="{Binding ProjectToolTip}"/>
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
@@ -195,6 +198,8 @@
                             <Setter Property="VerticalAlignment" Value="Center"/>
                             <Setter Property="Padding" Value="10,0"/>
                             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Setter Property="ToolTip" Value="{Binding BranchToolTip}"/>
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
@@ -207,7 +212,8 @@
                                     Padding="10,4"
                                     HorizontalAlignment="Left"
                                     VerticalAlignment="Center"
-                                    Margin="8,0">
+                                    Margin="8,0"
+                                    ToolTip="{Binding StatusDescription}">
                                 <TextBlock Text="{Binding StatusText}"
                                            Foreground="{Binding BadgeForeground}"
                                            FontSize="12"
@@ -222,6 +228,7 @@
                         <Style TargetType="TextBlock">
                             <Setter Property="VerticalAlignment" Value="Center"/>
                             <Setter Property="Padding" Value="10,0"/>
+                            <Setter Property="ToolTip" Value="{Binding DirtyToolTip}"/>
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
@@ -231,6 +238,7 @@
                         <Style TargetType="TextBlock">
                             <Setter Property="VerticalAlignment" Value="Center"/>
                             <Setter Property="Padding" Value="10,0"/>
+                            <Setter Property="ToolTip" Value="{Binding AheadBehindToolTip}"/>
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
@@ -245,19 +253,19 @@
             </Grid.ColumnDefinitions>
 
             <WrapPanel>
-                <Button x:Name="RepomixBtn" Content="Repomix (AI Prompt)..." Style="{StaticResource ActionButtonStyle}" IsEnabled="False" Click="Repomix_Click"/>
-                <Button x:Name="PublishBtn" Content="Publish to GitHub..." Style="{StaticResource SuccessButtonStyle}" IsEnabled="False" Click="Publish_Click"/>
-                <Button x:Name="CommitPushBtn" Content="Commit &amp; Push..." Style="{StaticResource SuccessButtonStyle}" IsEnabled="False" Click="CommitPush_Click"/>
-                <Button x:Name="PushBtn" Content="Push" Style="{StaticResource PrimaryButtonStyle}" IsEnabled="False" Click="Push_Click"/>
-                <Button x:Name="PullBtn" Content="Pull" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" Click="Pull_Click"/>
-                <Button x:Name="StatusBtn" Content="Git Status" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" Click="Status_Click"/>
-                <Button x:Name="ManageFilesBtn" Content="Manage Files..." Style="{StaticResource ActionButtonStyle}" IsEnabled="False" Click="ManageFiles_Click"/>
+                <Button x:Name="RepomixBtn" Content="Repomix (AI Prompt)..." Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Pack this repository into an AI-friendly file with an optional prompt" Click="Repomix_Click"/>
+                <Button x:Name="PublishBtn" Content="Publish to GitHub..." Style="{StaticResource SuccessButtonStyle}" IsEnabled="False" ToolTip="Initialize Git and publish this folder to a new GitHub repository" Click="Publish_Click"/>
+                <Button x:Name="CommitPushBtn" Content="Commit &amp; Push..." Style="{StaticResource SuccessButtonStyle}" IsEnabled="False" ToolTip="Stage all changes, commit with a message, and push to GitHub" Click="CommitPush_Click"/>
+                <Button x:Name="PushBtn" Content="Push" Style="{StaticResource PrimaryButtonStyle}" IsEnabled="False" ToolTip="Push local commits to the remote repository" Click="Push_Click"/>
+                <Button x:Name="PullBtn" Content="Pull" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Pull latest commits from the remote repository" Click="Pull_Click"/>
+                <Button x:Name="StatusBtn" Content="Git Status" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Show detailed git status output in the log panel" Click="Status_Click"/>
+                <Button x:Name="ManageFilesBtn" Content="Manage Files..." Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="View changed files and add to .gitignore, untrack, stage, unstage, or discard" Click="ManageFiles_Click"/>
             </WrapPanel>
 
             <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
-                <Button x:Name="ToggleIgnoreBtn" Content="Mark Unnecessary" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" Click="ToggleIgnore_Click"/>
-                <Button x:Name="OpenExplorerBtn" Content="Open Folder" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" Click="OpenExplorer_Click"/>
-                <Button x:Name="OpenTerminalBtn" Content="Open Terminal" Style="{StaticResource ActionButtonStyle}" Margin="0,0,0,6" IsEnabled="False" Click="OpenTerminal_Click"/>
+                <Button x:Name="ToggleIgnoreBtn" Content="Mark Unnecessary" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Hide or restore this folder in the monitor list (saved in config.json)" Click="ToggleIgnore_Click"/>
+                <Button x:Name="OpenExplorerBtn" Content="Open Folder" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Open this project folder in File Explorer" Click="OpenExplorer_Click"/>
+                <Button x:Name="OpenTerminalBtn" Content="Open Terminal" Style="{StaticResource ActionButtonStyle}" Margin="0,0,0,6" IsEnabled="False" ToolTip="Open PowerShell in this project folder" Click="OpenTerminal_Click"/>
             </WrapPanel>
         </Grid>
 

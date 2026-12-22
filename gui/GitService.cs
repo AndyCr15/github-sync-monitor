@@ -16,6 +16,21 @@ public sealed class RepoFileEntry
 {
     public required string Status { get; init; }
     public required string RelativePath { get; init; }
+
+    public string StatusDescription => Status switch
+    {
+        "M" => "Modified — file has changes compared to the last commit.",
+        "MM" => "Modified (staged & unstaged) — file has both staged and further unstaged changes.",
+        "A" => "Added — new file staged for the next commit.",
+        "AM" => "Added & Modified — new file staged, with additional unstaged edits.",
+        "D" => "Deleted — file has been removed from disk or staged for deletion.",
+        "R" => "Renamed — file has been moved or renamed.",
+        "C" => "Copied — file is a copy of another tracked file.",
+        "U" => "Unmerged — file has a merge conflict that needs resolving.",
+        "??" => "Untracked — new file not yet tracked by Git.",
+        "!" => "Ignored — file matches a .gitignore rule.",
+        _ => $"Git status code: {Status}"
+    };
 }
 
 public sealed class AppConfig

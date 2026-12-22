@@ -49,6 +49,7 @@
                     Content="Browse..."
                     Style="{StaticResource ActionButtonStyle}"
                     Margin="8,0,0,0"
+                    ToolTip="Pick any file inside the repository folder (even clean, unchanged files)"
                     Click="Browse_Click"/>
         </Grid>
 
@@ -108,6 +109,7 @@
                             <Setter Property="Padding" Value="8,0"/>
                             <Setter Property="FontFamily" Value="Consolas"/>
                             <Setter Property="Foreground" Value="{StaticResource AccentFocusBrush}"/>
+                            <Setter Property="ToolTip" Value="{Binding StatusDescription}"/>
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
@@ -124,11 +126,11 @@
 
         <!-- Actions -->
         <WrapPanel Grid.Row="3" Margin="0,12,0,4">
-            <Button x:Name="IgnoreBtn" Content="Add to .gitignore" Style="{StaticResource PrimaryButtonStyle}" IsEnabled="False" Click="Ignore_Click"/>
-            <Button x:Name="UntrackBtn" Content="Untrack (keep local)" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Runs: git rm --cached" Click="Untrack_Click"/>
-            <Button x:Name="StageBtn" Content="Stage" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Runs: git add" Click="Stage_Click"/>
-            <Button x:Name="UnstageBtn" Content="Unstage" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Runs: git restore --staged" Click="Unstage_Click"/>
-            <Button x:Name="DiscardBtn" Content="Discard Changes" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Runs: git checkout --" Click="Discard_Click"/>
+            <Button x:Name="IgnoreBtn" Content="Add to .gitignore" Style="{StaticResource PrimaryButtonStyle}" IsEnabled="False" ToolTip="Append this file path to .gitignore (creates .gitignore if missing)" Click="Ignore_Click"/>
+            <Button x:Name="UntrackBtn" Content="Untrack (keep local)" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Stop tracking this file in Git while keeping it on disk (git rm --cached)" Click="Untrack_Click"/>
+            <Button x:Name="StageBtn" Content="Stage" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Stage this file for the next commit (git add)" Click="Stage_Click"/>
+            <Button x:Name="UnstageBtn" Content="Unstage" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Remove this file from the staging area (git restore --staged)" Click="Unstage_Click"/>
+            <Button x:Name="DiscardBtn" Content="Discard Changes" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Revert uncommitted changes to this file (git checkout --)" Click="Discard_Click"/>
         </WrapPanel>
 
         <!-- Inline feedback -->

@@ -3,6 +3,7 @@
   "IgnoredPaths": [
     "AG2R",
     "Assets",
+    "Character-Arc-TWA",
     "keystores",
     "Secrets"
   ]
