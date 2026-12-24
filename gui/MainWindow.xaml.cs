@@ -315,6 +315,29 @@ public partial class MainWindow : Window
     }
     private void RepoGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateActionButtons();
 
+    private void RepoGrid_ContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        var repo = SelectedRepo;
+        if (repo is null || _isBusy)
+        {
+            e.Handled = true;
+            return;
+        }
+
+        CtxPublish.IsEnabled = PublishBtn.IsEnabled;
+        CtxCommitPush.IsEnabled = CommitPushBtn.IsEnabled;
+        CtxPush.IsEnabled = PushBtn.IsEnabled;
+        CtxPull.IsEnabled = PullBtn.IsEnabled;
+        CtxStatus.IsEnabled = StatusBtn.IsEnabled;
+        CtxManageFiles.IsEnabled = ManageFilesBtn.IsEnabled;
+        CtxRepomix.IsEnabled = RepomixBtn.IsEnabled;
+        CtxOpenRepo.IsEnabled = OpenRepoBtn.IsEnabled;
+        CtxOpenExplorer.IsEnabled = OpenExplorerBtn.IsEnabled;
+        CtxOpenTerminal.IsEnabled = OpenTerminalBtn.IsEnabled;
+        CtxToggleIgnore.IsEnabled = ToggleIgnoreBtn.IsEnabled;
+        CtxToggleIgnore.Header = ToggleIgnoreBtn.Content;
+    }
+
     private async void Repomix_Click(object sender, RoutedEventArgs e)
     {
         var repo = SelectedRepo;
@@ -467,15 +490,16 @@ public partial class MainWindow : Window
         try
         {
             var res = await GitService.GetStatusDetailsAsync(repo);
-            AppendLog($"[{repo.RelativePath}] git status -s -b:\n{res.StdOut}\n{res.StdErr}");
+            var suggestions = GetSuggestedActions(repo);
+            AppendLog($"[{repo.RelativePath}] git status -s -b:\n{res.StdOut}\n{res.StdErr}\n\nSuggested Next Steps:\n{suggestions}");
         }
         catch (Exception ex)
         {
-            AppendLog($"[{repo.RelativePath}] Repomix error: {ex.Message}");
+            AppendLog($"[{repo.RelativePath}] Git status error: {ex.Message}");
             System.Windows.MessageBox.Show(
                 this,
-                $"An unexpected error occurred while running Repomix:\n\n{ex.Message}",
-                "Repomix Exception",
+                $"An unexpected error occurred while checking git status:\n\n{ex.Message}",
+                "Git Status Exception",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }
@@ -483,6 +507,57 @@ public partial class MainWindow : Window
         {
             SetBusy(false, $"Last checked ({(_lastFetched ? "fetched" : "local")})");
         }
+    }
+
+    private static string GetSuggestedActions(RepoStatus repo)
+    {
+        var tips = new List<string>();
+
+        if (repo.State == SyncState.NoGit)
+        {
+            tips.Add("- Not a Git repo yet. Use 'Publish to GitHub...' to initialize and push it.");
+        }
+        else if (repo.State == SyncState.NoRemote)
+        {
+            tips.Add("- No remote configured. Use 'Publish to GitHub...' to create a remote repository.");
+        }
+        else if (repo.State == SyncState.NoUpstream)
+        {
+            tips.Add("- Branch has no upstream tracking branch. Click 'Push' to set upstream and publish it.");
+        }
+        else if (repo.State == SyncState.Ignored)
+        {
+            tips.Add("- Marked as unnecessary. Click 'Restore' to resume monitoring.");
+        }
+        else
+        {
+            if (repo.DirtyCount > 0)
+            {
+                tips.Add($"- {repo.DirtyCount} uncommitted change(s): click 'Commit & Push...' to save and upload them.");
+                tips.Add("- Or click 'Manage Files...' to add files to .gitignore, untrack, stage, or discard individual changes.");
+            }
+            if (repo.BehindCount > 0 && repo.AheadCount > 0)
+            {
+                tips.Add($"- Diverged (+{repo.AheadCount} / -{repo.BehindCount}): open 'Open Terminal' to pull/rebase or merge, then push.");
+            }
+            else if (repo.BehindCount > 0)
+            {
+                tips.Add(repo.DirtyCount > 0
+                    ? $"- Behind by {repo.BehindCount} commit(s): commit, stash, or discard your local changes first, then click 'Pull'."
+                    : $"- Behind by {repo.BehindCount} commit(s): click 'Pull' to bring your local copy up to date.");
+            }
+            else if (repo.AheadCount > 0)
+            {
+                tips.Add($"- Ahead by {repo.AheadCount} commit(s): click 'Push' to upload your local commits to GitHub.");
+            }
+        }
+
+        if (tips.Count == 0)
+        {
+            tips.Add("- Repository is clean and up to date. No action needed!");
+        }
+
+        return string.Join("\n", tips);
     }
 
     private async void ManageFiles_Click(object sender, RoutedEventArgs e)

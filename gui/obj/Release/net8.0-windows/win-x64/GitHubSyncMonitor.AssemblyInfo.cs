@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GitHubSyncMonitor")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+74a84260aa860b90da7693192900fe275c6aa825")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8136a8b3bbbb70878e6f907723f80b05d93c09bf")]
 [assembly: System.Reflection.AssemblyProductAttribute("GitHubSyncMonitor")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GitHubSyncMonitor")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

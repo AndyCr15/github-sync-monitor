@@ -3,9 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="GitHub Sync Monitor"
         Icon="app.ico"
-        Width="1380"
+        Width="1500"
         Height="936"
-        MinWidth="960"
+        MinWidth="1020"
         MinHeight="650"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BgCanvasBrush}"
@@ -48,9 +48,9 @@
             </StackPanel>
 
             <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                <Button x:Name="CloneBtn" Content="Clone Repo..." Style="{StaticResource ActionButtonStyle}" ToolTip="Clone a remote GitHub repository into your projects folder" Click="Clone_Click"/>
-                <Button x:Name="OpenRepoBtn" Content="Open Repo" Style="{StaticResource ActionButtonStyle}" Click="OpenRepo_Click" ToolTip="Open GitHub repository web page"/>
                 <Button x:Name="ChangeFolderBtn" Content="Change Folder..." Style="{StaticResource ActionButtonStyle}" ToolTip="Choose a different projects root folder to monitor" Click="ChangeFolder_Click"/>
+                <Button x:Name="CloneBtn" Content="Clone Repo..." Style="{StaticResource ActionButtonStyle}" ToolTip="Clone a remote GitHub repository into your projects folder" Click="Clone_Click"/>
+                <Border Width="1" Background="{StaticResource BorderSubtleBrush}" Margin="4,8,12,14"/>
                 <Button x:Name="LocalRefreshBtn" Content="Local Check" Style="{StaticResource ActionButtonStyle}" ToolTip="Rescan local repository status without fetching from GitHub" Click="LocalRefresh_Click"/>
                 <Button x:Name="FetchRefreshBtn" Content="Refresh (Fetch)" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,6" ToolTip="Fetch all remotes and rescan status (F5)" Click="FetchRefresh_Click"/>
             </WrapPanel>
@@ -149,7 +149,25 @@
                   FontSize="13"
                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                   AutomationProperties.Name="Repositories sync status table"
-                  SelectionChanged="RepoGrid_SelectionChanged">
+                  SelectionChanged="RepoGrid_SelectionChanged"
+                  ContextMenuOpening="RepoGrid_ContextMenuOpening">
+            <DataGrid.ContextMenu>
+                <ContextMenu x:Name="RepoContextMenu">
+                    <MenuItem x:Name="CtxPublish" Header="Publish to GitHub..." Click="Publish_Click"/>
+                    <MenuItem x:Name="CtxCommitPush" Header="Commit &amp; Push..." Click="CommitPush_Click"/>
+                    <MenuItem x:Name="CtxPush" Header="Push" Click="Push_Click"/>
+                    <MenuItem x:Name="CtxPull" Header="Pull" Click="Pull_Click"/>
+                    <Separator/>
+                    <MenuItem x:Name="CtxStatus" Header="Git Status" Click="Status_Click"/>
+                    <MenuItem x:Name="CtxManageFiles" Header="Manage Files..." Click="ManageFiles_Click"/>
+                    <MenuItem x:Name="CtxRepomix" Header="Repomix (AI Prompt)..." Click="Repomix_Click"/>
+                    <Separator/>
+                    <MenuItem x:Name="CtxOpenRepo" Header="Open Repo" Click="OpenRepo_Click"/>
+                    <MenuItem x:Name="CtxOpenExplorer" Header="Open Folder" Click="OpenExplorer_Click"/>
+                    <MenuItem x:Name="CtxOpenTerminal" Header="Open Terminal" Click="OpenTerminal_Click"/>
+                    <MenuItem x:Name="CtxToggleIgnore" Header="Mark Unnecessary" Click="ToggleIgnore_Click"/>
+                </ContextMenu>
+            </DataGrid.ContextMenu>
             <DataGrid.ColumnHeaderStyle>
                 <Style TargetType="DataGridColumnHeader">
                     <Setter Property="Background" Value="{StaticResource BgSurfaceBrush}"/>
@@ -246,28 +264,43 @@
         </DataGrid>
 
         <!-- Selected Project Actions -->
-        <Grid Grid.Row="3" Margin="0,12,0,4">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+        <WrapPanel Grid.Row="3" Margin="0,12,0,4">
+            <!-- Group 1: Git Sync -->
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="GIT SYNC" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,0,0,4"/>
+                <WrapPanel>
+                    <Button x:Name="PublishBtn" Content="Publish to GitHub..." Style="{StaticResource SuccessButtonStyle}" IsEnabled="False" ToolTip="Initialize Git and publish this folder to a new GitHub repository" Click="Publish_Click"/>
+                    <Button x:Name="CommitPushBtn" Content="Commit &amp; Push..." Style="{StaticResource SuccessButtonStyle}" IsEnabled="False" ToolTip="Stage all changes, commit with a message, and push to GitHub" Click="CommitPush_Click"/>
+                    <Button x:Name="PushBtn" Content="Push" Style="{StaticResource PrimaryButtonStyle}" IsEnabled="False" ToolTip="Push local commits to the remote repository" Click="Push_Click"/>
+                    <Button x:Name="PullBtn" Content="Pull" Style="{StaticResource ActionButtonStyle}" Margin="0,0,0,6" IsEnabled="False" ToolTip="Pull latest commits from the remote repository" Click="Pull_Click"/>
+                </WrapPanel>
+            </StackPanel>
 
-            <WrapPanel>
-                <Button x:Name="RepomixBtn" Content="Repomix (AI Prompt)..." Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Pack this repository into an AI-friendly file with an optional prompt" Click="Repomix_Click"/>
-                <Button x:Name="PublishBtn" Content="Publish to GitHub..." Style="{StaticResource SuccessButtonStyle}" IsEnabled="False" ToolTip="Initialize Git and publish this folder to a new GitHub repository" Click="Publish_Click"/>
-                <Button x:Name="CommitPushBtn" Content="Commit &amp; Push..." Style="{StaticResource SuccessButtonStyle}" IsEnabled="False" ToolTip="Stage all changes, commit with a message, and push to GitHub" Click="CommitPush_Click"/>
-                <Button x:Name="PushBtn" Content="Push" Style="{StaticResource PrimaryButtonStyle}" IsEnabled="False" ToolTip="Push local commits to the remote repository" Click="Push_Click"/>
-                <Button x:Name="PullBtn" Content="Pull" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Pull latest commits from the remote repository" Click="Pull_Click"/>
-                <Button x:Name="StatusBtn" Content="Git Status" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Show detailed git status output in the log panel" Click="Status_Click"/>
-                <Button x:Name="ManageFilesBtn" Content="Manage Files..." Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="View changed files and add to .gitignore, untrack, stage, unstage, or discard" Click="ManageFiles_Click"/>
-            </WrapPanel>
+            <Border Width="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,16,12,8"/>
 
-            <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
-                <Button x:Name="ToggleIgnoreBtn" Content="Mark Unnecessary" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Hide or restore this folder in the monitor list (saved in config.json)" Click="ToggleIgnore_Click"/>
-                <Button x:Name="OpenExplorerBtn" Content="Open Folder" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Open this project folder in File Explorer" Click="OpenExplorer_Click"/>
-                <Button x:Name="OpenTerminalBtn" Content="Open Terminal" Style="{StaticResource ActionButtonStyle}" Margin="0,0,0,6" IsEnabled="False" ToolTip="Open PowerShell in this project folder" Click="OpenTerminal_Click"/>
-            </WrapPanel>
-        </Grid>
+            <!-- Group 2: Files & Inspect -->
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="FILES &amp; INSPECT" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,0,0,4"/>
+                <WrapPanel>
+                    <Button x:Name="StatusBtn" Content="Git Status" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Show detailed git status output in the log panel" Click="Status_Click"/>
+                    <Button x:Name="ManageFilesBtn" Content="Manage Files..." Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="View changed files and add to .gitignore, untrack, stage, unstage, or discard" Click="ManageFiles_Click"/>
+                    <Button x:Name="RepomixBtn" Content="Repomix (AI Prompt)..." Style="{StaticResource ActionButtonStyle}" Margin="0,0,0,6" IsEnabled="False" ToolTip="Pack this repository into an AI-friendly file with an optional prompt" Click="Repomix_Click"/>
+                </WrapPanel>
+            </StackPanel>
+
+            <Border Width="1" Background="{StaticResource BorderSubtleBrush}" Margin="0,16,12,8"/>
+
+            <!-- Group 3: Open & Visibility -->
+            <StackPanel>
+                <TextBlock Text="OPEN &amp; MANAGE" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,0,0,4"/>
+                <WrapPanel>
+                    <Button x:Name="OpenRepoBtn" Content="Open Repo" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Open GitHub repository web page" Click="OpenRepo_Click"/>
+                    <Button x:Name="OpenExplorerBtn" Content="Open Folder" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Open this project folder in File Explorer" Click="OpenExplorer_Click"/>
+                    <Button x:Name="OpenTerminalBtn" Content="Open Terminal" Style="{StaticResource ActionButtonStyle}" IsEnabled="False" ToolTip="Open PowerShell in this project folder" Click="OpenTerminal_Click"/>
+                    <Button x:Name="ToggleIgnoreBtn" Content="Mark Unnecessary" Style="{StaticResource ActionButtonStyle}" Margin="0,0,0,6" IsEnabled="False" ToolTip="Hide or restore this folder in the monitor list (saved in config.json)" Click="ToggleIgnore_Click"/>
+                </WrapPanel>
+            </StackPanel>
+        </WrapPanel>
 
         <!-- Resizable Splitter -->
         <GridSplitter Grid.Row="4"
